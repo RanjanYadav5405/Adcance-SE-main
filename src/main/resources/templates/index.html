@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Find parking')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <section class="hero">
+        <h1>Find and book a parking space</h1>
+        <p class="lead">Choose when you need a space. We show only spaces that are free for the whole time, with the price up front.</p>
+    </section>
+
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <!--/* GET form: the search is bookmarkable and safe to repeat. */-->
+    <form class="card search-form" th:action="@{/search}" method="get">
+        <div class="field">
+            <label for="lotId">Car park</label>
+            <select id="lotId" name="lotId">
+                <option value="">Any car park</option>
+                <option th:each="lot : ${lots}" th:value="${lot.lotId}" th:text="${lot.name}"
+                        th:selected="${lot.lotId == lotId}">Lot</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="spotType">Space type</label>
+            <select id="spotType" name="spotType">
+                <option value="">Any type</option>
+                <option th:each="t : ${spotTypes}" th:value="${t}" th:text="${@fmt.label(t)}"
+                        th:selected="${t == spotType}">Type</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="start">From</label>
+            <input id="start" name="start" type="datetime-local" required th:value="${@fmt.inputValue(startValue)}">
+        </div>
+        <div class="field">
+            <label for="end">Until</label>
+            <input id="end" name="end" type="datetime-local" required th:value="${@fmt.inputValue(endValue)}">
+        </div>
+        <div class="field field-action">
+            <button type="submit" class="btn">Search</button>
+        </div>
+    </form>
+    <p class="hint">Times are UK time. Book from 15 minutes up to 24 hours, at most 14 days ahead.</p>
+
+    <h2>Our car parks</h2>
+    <div class="grid">
+        <article class="card lot-card" th:each="lot : ${lots}">
+            <h3 th:text="${lot.name}">Car park</h3>
+            <p class="muted" th:text="${lot.address}">Address</p>
+            <p><strong th:text="${lot.spotCount}">0</strong> spaces</p>
+        </article>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

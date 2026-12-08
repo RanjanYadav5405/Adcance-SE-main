@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Notifications')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow">
+    <h1>Notifications</h1>
+    <p th:if="${#lists.isEmpty(notifications)}" class="empty">No notifications yet.</p>
+    <ul class="feed">
+        <li th:each="n : ${notifications}" class="card">
+            <span class="tag" th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(n.eventType)), '_', ' ')}">Event</span>
+            <p th:text="${n.message}">message</p>
+            <p class="muted" th:text="${@fmt.time(n.createdAt)}">time</p>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

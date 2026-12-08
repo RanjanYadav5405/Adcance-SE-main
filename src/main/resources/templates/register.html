@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow">
+    <h1>Create a driver account</h1>
+    <form class="card form" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <p th:if="${#fields.hasGlobalErrors()}" class="alert alert-error" th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+        <div class="field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" th:field="*{fullName}" autocomplete="name" required>
+            <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">error</p>
+        </div>
+        <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">error</p>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" th:field="*{password}" autocomplete="new-password" minlength="15" required>
+            <p class="hint">At least 15 characters. A short phrase is easy to remember.</p>
+            <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">error</p>
+        </div>
+        <div class="field">
+            <label for="vehicleRegistration">Vehicle registration</label>
+            <input id="vehicleRegistration" type="text" th:field="*{vehicleRegistration}" required>
+            <p class="field-error" th:if="${#fields.hasErrors('vehicleRegistration')}" th:errors="*{vehicleRegistration}">error</p>
+        </div>
+        <label class="check"><input type="checkbox" th:field="*{electricVehicle}"> My vehicle is electric (lets you book EV charging bays)</label>
+        <label class="check"><input type="checkbox" th:field="*{blueBadgeHolder}"> I hold a Blue Badge (lets you book accessible bays)</label>
+        <button type="submit" class="btn btn-block">Create account</button>
+    </form>
+    <p class="center">Already registered? <a th:href="@{/login}">Sign in</a></p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

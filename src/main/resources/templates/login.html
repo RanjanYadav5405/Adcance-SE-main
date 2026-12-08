@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow">
+    <h1>Sign in</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <!--/* Generic message: does not say whether the e-mail or the password was wrong (OWASP A07). */-->
+    <p th:if="${param.error}" class="alert alert-error" role="alert">The e-mail or password is incorrect.</p>
+    <p th:if="${param.logout}" class="alert alert-info" role="status">You have signed out.</p>
+
+    <!--/* Spring Security handles POST /login; th:action adds the CSRF token automatically. */-->
+    <form class="card form" th:action="@{/login}" method="post">
+        <div class="field">
+            <label for="username">E-mail</label>
+            <input id="username" name="username" type="email" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-block">Sign in</button>
+    </form>
+    <p class="center">New here? <a th:href="@{/register}">Create a driver account</a></p>
+
+    <!--/* Shown only while the demo data is switched on (spms.demo-data.enabled). */-->
+    <aside th:if="${demoAccounts}" class="card demo">
+        <h2>Demo accounts (local testing only)</h2>
+        <p>Password for all: <code th:text="${demoPassword}">password</code></p>
+        <ul>
+            <li><code>driver@spms.test</code>: driver, petrol car</li>
+            <li><code>ev.driver@spms.test</code>: driver, electric car</li>
+            <li><code>badge.driver@spms.test</code>: driver, Blue Badge</li>
+            <li><code>attendant@spms.test</code>: attendant</li>
+            <li><code>admin@spms.test</code>: administrator</li>
+        </ul>
+    </aside>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

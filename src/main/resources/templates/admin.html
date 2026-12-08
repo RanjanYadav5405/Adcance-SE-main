@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Administration')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <h1>Revenue and audit</h1>
+
+    <form class="card search-form" th:action="@{/admin}" method="get">
+        <div class="field"><label for="from">From</label><input id="from" name="from" type="date" th:value="${from}"></div>
+        <div class="field"><label for="to">To</label><input id="to" name="to" type="date" th:value="${to}"></div>
+        <div class="field field-action"><button type="submit" class="btn">Update</button></div>
+    </form>
+
+    <div class="grid">
+        <article class="card stat">
+            <p class="muted">Payments captured</p>
+            <p class="big" th:text="${@fmt.money(report.capturedRevenue)}">£0.00</p>
+        </article>
+        <article class="card stat" th:each="o : ${report.occupancy}">
+            <p class="muted" th:text="${o.lotName}">Lot</p>
+            <p class="big"><span th:text="${#numbers.formatDecimal(o.occupancyRate * 100, 1, 0)}">0</span>% occupied now</p>
+        </article>
+    </div>
+
+    <h2>Audit trail</h2>
+    <p th:if="${#lists.isEmpty(audit)}" class="empty">No audited actions yet.</p>
+    <table th:unless="${#lists.isEmpty(audit)}" class="table">
+        <thead><tr><th>When</th><th>Action</th><th>Target</th><th>By user</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${audit}">
+            <td th:text="${@fmt.time(a.occurredAt)}">t</td>
+            <td th:text="${a.action}">ACTION</td>
+            <td th:text="${a.targetType} + ' ' + ${a.targetId}">target</td>
+            <td th:text="${a.actorUserId} ?: 'system'">user</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

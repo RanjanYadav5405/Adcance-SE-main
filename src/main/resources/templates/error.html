@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!--/* Used by WebExceptionHandler and by Spring Boot's /error page. Never shows a stack trace. */-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow center">
+    <p class="big" th:text="${status} ?: 'Error'">Error</p>
+    <h1 th:switch="${status}">
+        <span th:case="404">We could not find that page</span>
+        <span th:case="403">You do not have access to that page</span>
+        <span th:case="*">Something went wrong</span>
+    </h1>
+    <p th:if="${!#strings.isEmpty(message)}" th:text="${message}"></p>
+    <p><a class="btn" th:href="@{/}">Back to the home page</a></p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

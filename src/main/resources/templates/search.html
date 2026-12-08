@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments :: head('Available spaces')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <p><a th:href="@{/}">← Change search</a></p>
+    <h1>Available spaces</h1>
+    <p class="lead" th:text="${@fmt.window(start, end)}">window</p>
+
+    <p sec:authorize="isAnonymous()" class="alert alert-info">
+        <a th:href="@{/login}">Sign in</a> or <a th:href="@{/register}">register</a> to book a space.
+    </p>
+
+    <p th:if="${#lists.isEmpty(results)}" class="empty">No spaces are free for that time. Try another time or car park.</p>
+
+    <table th:unless="${#lists.isEmpty(results)}" class="table">
+        <thead>
+        <tr><th>Space</th><th>Car park</th><th>Level</th><th>Type</th><th>Tariff</th><th class="num">Price</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${results}">
+            <td><strong th:text="${s.spotCode}">A1</strong></td>
+            <td th:text="${s.lotName}">Lot</td>
+            <td th:text="${s.levelLabel}">Level</td>
+            <td><span class="tag" th:classappend="${'tag-' + #strings.toLowerCase(s.spotType)}" th:text="${@fmt.label(s.spotType)}">Type</span></td>
+            <td th:text="${@fmt.label(s.pricingType)}">Hourly</td>
+            <td class="num"><strong th:text="${@fmt.money(s.price)}">£0.00</strong></td>
+            <td class="actions">
+                <!--/* Drivers see a Book button only for spaces they may use (Blue Badge, EV). */-->
+                <th:block sec:authorize="hasRole('DRIVER')">
+                    <form th:if="${s.eligible}" th:action="@{/bookings}" method="post" class="inline">
+                        <input type="hidden" name="spotId" th:value="${s.spotId}">
+                        <input type="hidden" name="start" th:value="${start}">
+                        <input type="hidden" name="end" th:value="${end}">
+                        <button type="submit" class="btn btn-small">Book</button>
+                    </form>
+                    <span th:unless="${s.eligible}" class="muted" th:title="${s.spotType.name() == 'EV'} ? 'For electric vehicles only' : 'For Blue Badge holders only'">Not eligible</span>
+                </th:block>
+                <a sec:authorize="isAnonymous()" class="btn btn-small btn-ghost" th:href="@{/login}">Sign in to book</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

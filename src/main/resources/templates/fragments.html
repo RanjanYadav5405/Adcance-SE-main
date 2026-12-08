@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--/* Shared page parts. Every page includes these, so the header, menu and messages look the same everywhere. */-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · SPMS'">SPMS</title>
+    <link rel="stylesheet" th:href="@{/css/spms.css}">
+</head>
+
+<body>
+<header th:fragment="nav" class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}"><span class="brand-mark">P</span> Smart Parking</a>
+        <nav class="menu" aria-label="Main">
+            <a th:href="@{/}">Find parking</a>
+            <a sec:authorize="hasRole('DRIVER')" th:href="@{/bookings}">My bookings</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/notifications}">Notifications</a>
+            <a sec:authorize="hasAnyRole('ATTENDANT','ADMIN')" th:href="@{/attendant}">Attendant</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
+            <a sec:authorize="isAnonymous()" class="btn btn-small" th:href="@{/register}">Register</a>
+            <form sec:authorize="isAuthenticated()" class="inline" th:action="@{/logout}" method="post">
+                <span class="who" sec:authentication="name">user</span>
+                <button type="submit" class="btn btn-small btn-ghost">Sign out</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <p th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></p>
+    <p th:if="${info}" class="alert alert-info" role="status" th:text="${info}"></p>
+    <p th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></p>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container">Smart Parking Management System · SWE7302 demonstration · payments use a sandbox gateway and never move money</div>
+</footer>
+</body>
+</html>

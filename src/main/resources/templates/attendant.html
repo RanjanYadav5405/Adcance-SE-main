@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Attendant dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <h1>Occupancy</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="grid">
+        <article class="card lot-card" th:each="o : ${occupancy}" th:classappend="${o.full} ? 'is-full'">
+            <div class="page-head">
+                <h3 th:text="${o.lotName}">Lot</h3>
+                <span th:if="${o.full}" class="status status-cancelled">Full</span>
+            </div>
+            <p class="big"><span th:text="${#numbers.formatDecimal(o.occupancyRate * 100, 1, 0)}">0</span>% occupied</p>
+            <!--/* A meter drawn with a native element, so no inline style is needed (CSP default-src 'self'). */-->
+            <meter min="0" max="1" th:value="${o.occupancyRate}" high="0.85" optimum="0.3">0%</meter>
+            <ul class="counts">
+                <li><strong th:text="${o.available}">0</strong> free</li>
+                <li><strong th:text="${o.reserved}">0</strong> reserved</li>
+                <li><strong th:text="${o.occupied}">0</strong> occupied</li>
+                <li><strong th:text="${o.outOfService}">0</strong> out of service</li>
+            </ul>
+            <a class="btn btn-small btn-ghost" th:href="@{/attendant/lots/{id}(id=${o.lotId})}">Manage spaces</a>
+        </article>
+    </div>
+
+    <div class="two-col">
+        <section class="card">
+            <h2>Record an arrival</h2>
+            <form class="form" th:action="@{/attendant/arrival}" method="post">
+                <div class="field">
+                    <label for="reservationId">Booking number</label>
+                    <input id="reservationId" name="reservationId" type="number" min="1" required>
+                </div>
+                <button type="submit" class="btn">Check in driver</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Alerts</h2>
+            <p th:if="${#lists.isEmpty(notifications)}" class="muted">No alerts.</p>
+            <ul class="plain">
+                <li th:each="n : ${notifications}"><span th:text="${n.message}">msg</span> <span class="muted" th:text="${@fmt.time(n.createdAt)}">t</span></li>
+            </ul>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

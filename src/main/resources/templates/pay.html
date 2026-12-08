@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Payment')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container narrow">
+    <h1>Confirm and pay</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <section class="card summary">
+        <dl>
+            <dt>Space</dt><dd><strong th:text="${booking.spotCode}">A1</strong>, <span th:text="${booking.lotName}">Lot</span></dd>
+            <dt>When</dt><dd th:text="${@fmt.window(booking.start, booking.end)}">time</dd>
+            <dt>Tariff</dt><dd th:text="${@fmt.label(booking.pricingType)}">Hourly</dd>
+            <dt>Total</dt><dd class="total" th:text="${@fmt.money(booking.quotedCost)}">£0.00</dd>
+        </dl>
+        <p class="hint">We hold this space for <span th:text="${holdMinutes}">10</span> minutes while you pay.</p>
+    </section>
+
+    <form class="card form" th:action="@{/bookings/{id}/pay(id=${booking.reservationId})}" method="post">
+        <!--/* Idempotency key: a repeated submit returns the first payment instead of charging twice. */-->
+        <input type="hidden" name="idempotencyKey" th:value="${idempotencyKey}">
+        <fieldset>
+            <legend>Test card (sandbox, no money moves)</legend>
+            <label class="choice">
+                <input type="radio" name="paymentToken" value="tok_visa" checked>
+                <span><strong>Visa ending 4242</strong><br><span class="muted">Payment succeeds</span></span>
+            </label>
+            <label class="choice">
+                <input type="radio" name="paymentToken" value="tok_declined">
+                <span><strong>Card ending 0002</strong><br><span class="muted">Payment is declined</span></span>
+            </label>
+        </fieldset>
+        <button type="submit" class="btn btn-block" th:text="'Pay ' + ${@fmt.money(booking.quotedCost)}">Pay</button>
+    </form>
+    <form class="center" th:action="@{/bookings/{id}/cancel(id=${booking.reservationId})}" method="post">
+        <button type="submit" class="link">Cancel this booking</button>
+    </form>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
